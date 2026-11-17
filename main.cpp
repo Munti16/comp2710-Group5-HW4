@@ -1,41 +1,107 @@
 #include <iostream>
 #include "bowling_frame.h"
 #include <random>
+#include <vector> // vectors are easier to use than arrays, no clean-up required
 
 using namespace std;
 
 std::random_device dev_main;
 std::mt19937 rng_main(dev_main());
 
-int current_game_total(Bowling_Frame * first_frame)
+int current_game_total(Bowling_Frame *first_frame)
 {
-	Bowling_Frame * temp = first_frame;
+	Bowling_Frame *temp = first_frame;
 	int game_total = 0;
 	int temp_total = 0;
-	while(temp)
+	while (temp)
 	{
-		game_total += temp->frame_score();
+		game_total += temp->frame_score(); // calculates game total by adding each frame
 		temp = temp->next_frame();
 	}
-	return game_total;	
+
+	return game_total;
 }
 
-int main()
+int main() // our new main method, with the bowl frames (old one below)
 {
-	//make frames
-	Bowling_Frame * f1 = new Bowling_Frame(1);
-	Bowling_Frame * f2 = new Bowling_Frame(2);
-	Bowling_Frame * f3 = new Bowling_Frame(3);
+	/************* START OF CHANGES ************/
+	int frames_in_a_game = 10;
 
-	//link frames together
+	// get player count
+	int players;
+	std::cout;
+	std::cin >> players;
+
+	// make frames: 10 frames for each player
+	std::vector<std::vector<Bowling_Frame *>> f_array(frames_in_a_game, std::vector<Bowling_Frame *>(players)); // creates 10 arrays of std:vector players
+
+	for (int i = 0; i < frames_in_a_game; i++)
+	{
+		for (int j = 0; i < players; i++)
+		{
+			f_array[i][j] = new Bowling_Frame(i + 1);
+		}
+	}
+
+	// link frames together
+	for (int i = 0; i < frames_in_a_game; i++)
+	{
+		for (int j = 0; i < players; i++)
+		{
+			f_array[i][j] = new Bowling_Frame(i + 1);
+		}
+	}
+
+	// set frame scores (i believe they use random values in bowling_frame.h. pretty cool huh.)
+
+	for (int i = 0; i < frames_in_a_game; i++)
+	{
+		for (int j = 0; i < players; i++)
+		{
+			f_array[i][j] = new Bowling_Frame(i + 1);
+			if (i == frames_in_a_game - 1)
+			{
+				// add or two extra rolls
+			}
+			else if (i == frames_in_a_game - 2)
+			{
+				// allow 1 or two extra rolls
+			}
+		}
+	}
+	// print values
+
+	// iterate through linked list and print values
+
+	// delete frames: clean-up. this should be the last step bicep tricep
+
+	for (int i = 0; i < frames_in_a_game; i++)
+	{
+		for (int j = 0; i < players; i++)
+		{
+			delete f_array[i][j];
+		}
+	}
+
+	/************* END OF AUDITS ***************/
+}
+
+int og_main() // was good while it lasted. A force to be reckoned with.
+{
+	// make frames:
+	Bowling_Frame *f1 = new Bowling_Frame(1);
+	Bowling_Frame *f2 = new Bowling_Frame(2);
+	Bowling_Frame *f3 = new Bowling_Frame(3);
+
+	// link frames together
 	f1->next_frame(f2);
 
 	f2->next_frame(f3);
 	f2->prev_frame(f1);
 
-	f3->prev_frame(f2);	
+	f3->prev_frame(f2);
 
-	//set frame scores	
+	// set frame scores
 	f1->update_scores();
 	f1->update_scores();
 	cout << "Frame 1 Total: " << current_game_total(f1) << endl;
@@ -44,34 +110,32 @@ int main()
 	f1->update_scores();
 	cout << "Frame 1 and 2 Total: " << current_game_total(f1) << endl;
 
-
 	f1->update_scores();
 	f1->update_scores();
 	cout << "Frame 1,2,and 3 Total: " << current_game_total(f1) << endl;
 
-	//print values
+	// print values
 	cout << "Frame " << f1->frame_num() << ": " << endl
-		 << " Score 1: " << f1->score1() << endl
-		 << " Score 2: " << f1->score2() << endl;
+			 << " Score 1: " << f1->score1() << endl
+			 << " Score 2: " << f1->score2() << endl;
 
 	cout << "Frame " << f2->frame_num() << ": " << endl
-	     << " Score 1: " << f2->score1() << endl
-		 << " Score 2: " << f2->score2() << endl;
+			 << " Score 1: " << f2->score1() << endl
+			 << " Score 2: " << f2->score2() << endl;
 
 	cout << "Frame " << f3->frame_num() << ": " << endl
-	     << " Score 1: " << f3->score1() << endl
-		 << " Score 2: " << f3->score2() << endl;
+			 << " Score 1: " << f3->score1() << endl
+			 << " Score 2: " << f3->score2() << endl;
 
-	//iterate through linked list and print values
-	Bowling_Frame * traverse = f1;
-	
-	while(traverse)
+	// iterate through linked list and print values
+	Bowling_Frame *traverse = f1;
+
+	while (traverse)
 	{
 		cout << "Frame " << traverse->frame_num() << ": " << endl
-		 	 << " Score 1: " << traverse->score1() << endl
-		 	 << " Score 2: " << traverse->score2() << endl;
+				 << " Score 1: " << traverse->score1() << endl
+				 << " Score 2: " << traverse->score2() << endl;
 
 		traverse = traverse->next_frame();
 	}
-
 }
