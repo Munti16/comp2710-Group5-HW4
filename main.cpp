@@ -24,20 +24,21 @@ int current_game_total(Bowling_Frame *first_frame)
 
 int main() // our new main method, with the bowl frames (old one below)
 {
-	/************* START OF CHANGES ************/
+	/************* START OF CHANGES - main ************/
 	int frames_in_a_game = 10;
 
 	// get player count
 	int players;
-	std::cout;
+	std::cout << "Player Count Is: ";
 	std::cin >> players;
+	std::cout << "\n";
 
 	// make frames: 10 frames for each player
 	std::vector<std::vector<Bowling_Frame *>> f_array(frames_in_a_game, std::vector<Bowling_Frame *>(players)); // creates 10 arrays of std:vector players
 
 	for (int i = 0; i < frames_in_a_game; i++)
 	{
-		for (int j = 0; i < players; i++)
+		for (int j = 0; j < players; j++)
 		{
 			f_array[i][j] = new Bowling_Frame(i + 1);
 		}
@@ -46,11 +47,11 @@ int main() // our new main method, with the bowl frames (old one below)
 	// link frames together
 	for (int i = 0; i < frames_in_a_game; i++)
 	{
-		for (int j = 0; i < players; i++)
+		for (int j = 0; j < players; j++)
 		{
 			if (i < frames_in_a_game - 1)
 				f_array[i][j]->next_frame(f_array[i + 1][j]);
-			if (i > 1)
+			if (i > 0)
 				f_array[i][j]->prev_frame(f_array[i - 1][j]);
 		}
 	}
@@ -59,7 +60,7 @@ int main() // our new main method, with the bowl frames (old one below)
 
 	for (int i = 0; i < (frames_in_a_game * 2 + 1); i++)
 	{
-		for (int j = 0; i < players; i++)
+		for (int j = 0; j < players; j++)
 		{
 			f_array[0][j]->update_scores();
 		}
@@ -69,22 +70,46 @@ int main() // our new main method, with the bowl frames (old one below)
 	// iterate through linked list and print values
 	for (int j = 0; j < players; j++)
 	{
+		std::cout << "PLAYER " << j + 1 << "'s LEGENDARY STATS: \n"
+							<< endl;
 		Bowling_Frame *traverse = f_array[0][j];
+
 		while (traverse)
 		{
-			std::cout << "Frame " << traverse->frame_num() << ": " << endl
-								<< " Score 1: " << traverse->score1() << endl
-								<< " Score 2: " << traverse->score2() << endl;
+			std::cout << "Frame " << traverse->frame_num() << ": " << "  | "
+								<< "Score 1: " << traverse->score1() << " | "
+								<< "Score 2: " << traverse->score2() << ""
+								<< endl;
 
 			traverse = traverse->next_frame();
 		}
 	}
 
+	// calculate winner
+
+	int winner_number = 1;
+	int best_player_total = 0;
+
+	for (int j = 0; j < players; j++)
+	{
+		Bowling_Frame *traverse = f_array[0][j];
+		int curr_player_total = current_game_total(traverse);
+
+		if (best_player_total < curr_player_total)
+		{
+			winner_number = j + 1;
+			best_player_total = curr_player_total;
+		}
+	}
+
+	std::cout << "\n\nWINNER: PLAYER " << winner_number << " WITH LEGENDARY STATS: " << best_player_total << "\n"
+						<< endl;
+
 	// delete frames: clean-up. this should be the last step bicep tricep
 
 	for (int i = 0; i < frames_in_a_game; i++)
 	{
-		for (int j = 0; i < players; i++)
+		for (int j = 0; j < players; j++)
 		{
 			delete f_array[i][j];
 		}
@@ -95,6 +120,7 @@ int main() // our new main method, with the bowl frames (old one below)
 	/************* END OF AUDITS ***************/
 }
 
+/*
 int og_main() // was good while it lasted. A force to be reckoned with.
 {
 	// make frames:
@@ -147,4 +173,7 @@ int og_main() // was good while it lasted. A force to be reckoned with.
 
 		traverse = traverse->next_frame();
 	}
+
+
 }
+*/

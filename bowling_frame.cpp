@@ -116,16 +116,19 @@ void Bowling_Frame::update_scores()
 	/************* END OF AUDITS ***************/
 
 	/************* START OF CHANGES - STRIKE OR SPARE ************/
-	if (prev_frame_->strike())
+	int score1_bonus = 0;
+	int score2_bonus = 0;
+
+	if (prev_frame_ && prev_frame_->strike())
 	{
-		score1_ *= 2;
-		score2_ *= 2;
+		score1_bonus = score1_;
+		score2_bonus = score2_;
 	}
-	else if (prev_frame_->spare() && roll_one_)
+	else if (prev_frame_ && prev_frame_->spare() && roll_one_)
 	{
-		score1_ *= 2;
+		score1_bonus = score1_;
 	}
 
 	/************* END OF AUDITS ***************/
-	frame_score_ = score1_ + score2_; // Here lies our faithful servant frame_score_, who survived the glitches and gutter balls I snuck into the file. :)
+	frame_score_ = score1_ + score2_ + score1_bonus + score2_bonus; // Here lies our faithful servant frame_score_, who survived the glitches and gutter balls I snuck into the file. :)
 }
