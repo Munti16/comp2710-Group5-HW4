@@ -17,12 +17,14 @@ Bowling_Frame::Bowling_Frame(int fnum)
     prev_frame_ = NULL;
     roll_one_ = false;
     roll_two_ = false;
+    roll_three_ = false;
 }
 
 Bowling_Frame::Bowling_Frame(int s1, int s2, int fnum, int fs, Bowling_Frame *prev, Bowling_Frame *next)
 {
     score1_ = s1;
     score2_ = s2;
+    score3_ = 0;
     strike_ = false;
     spare_ = false;
     frame_num_ = fnum;
@@ -31,6 +33,7 @@ Bowling_Frame::Bowling_Frame(int s1, int s2, int fnum, int fs, Bowling_Frame *pr
     prev_frame_ = prev;
     roll_one_ = true;
     roll_two_ = true;
+    roll_three_ = false;
 }
 
 Bowling_Frame::~Bowling_Frame()
@@ -60,6 +63,87 @@ int Bowling_Frame::frame_score() { return frame_score_; }
 
 int Bowling_Frame::score3() { return score3_; }
 void Bowling_Frame::score3(int score) { score3_ = score; }
+
+/** Change: It Will Only Do One Score Per Frame */
+void Bowling_Frame::update_scores()
+{
+    std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
+
+    if (!roll_one_)
+    {
+        score1_ = dist10(rng);
+        roll_one_ = true;
+
+        if (score1_ == 10)
+            strike_ = true;
+    }
+    else if (!strike_ && !roll_two_)
+    {
+        std::uniform_int_distribution<std::mt19937::result_type> distX(0, 10 - score1_);
+        score2_ = distX(rng);
+        roll_two_ = true;
+
+        if ((score1_ + score2_) == 10)
+            spare_ = true;
+    }
+    else if (next_frame_)
+        next_frame_->update_scores();
+
+    /************* START OF CHANGES - Roll 10 ************/
+
+    else if (!next_frame_ && strike_ && !roll_two_) // No Next Frame Means 2nd roll resets if 1st roll is strike
+    {
+        std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
+        score2_ = dist10(rng);
+        roll_two_ = true;
+
+        if (score1_ == 10)
+            strike_ = true;
+    }
+    else if (!next_frame_ && strike_ || spare_ && score2_ == 10 && !roll_three_) // No Next Frame Means Last Roll 3
+    {
+        std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
+        score3_ = dist10(rng);
+        roll_three_ = true;
+
+        if (score3_ == 10)
+            strike_ = true;
+    }
+    else if (!next_frame_ && strike_ || spare_ && !roll_three_) // No Next Frame Means Last Roll 3 (if spare, keep pins)
+    {
+        std::uniform_int_distribution<std::mt19937::result_type> distX(0, 10 - score2_);
+        score3_ = distX(rng);
+        roll_three_ = true;
+
+        if (score3_ == 10)
+            spare_ = true;
+    }
+
+    /************* END OF AUDITS ***************/
+
+    /************* START OF CHANGES - STRIKE OR SPARE ************/
+    int score1_bonus = 0;
+    int score2_bonus = 0;
+
+    if (prev_frame_ && prev_frame_->strike())
+    {
+        score1_bonus = score1_;
+        score2_bonus = score2_;
+    }
+    else if (prev_frame_ && prev_frame_->spare() && roll_one_)
+    {
+        score1_bonus = score1_;
+    }
+
+    /************* END OF AUDITS ***************/
+    frame_score_ = score1_ + score2_ + score3_; // Here lies our faithful servant frame_score_, who survived the glitches and gutter balls I snuck into the file. :)
+
+    if (prev_frame_)
+        prev_frame_->frame_score_ = prev_frame_->score1_ + prev_frame_->score2_ + prev_frame_->score3_ + score1_bonus + score2_bonus;
+}
+
+/*
+Other update
 
 void Bowling_Frame::update_scores()
 {
@@ -141,79 +225,4 @@ void Bowling_Frame::update_scores()
         frame_score_ = score1_ + score2_;
     }
 }
-/** Change: It Will Only Do One Score Per Frame */
-void Bowling_Frame::update_scores()
-{
-    std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
-
-    if (!roll_one_)
-    {
-        score1_ = dist10(rng);
-        roll_one_ = true;
-
-        if (score1_ == 10)
-            strike_ = true;
-    }
-    else if (!strike_ && !roll_two_)
-    {
-        std::uniform_int_distribution<std::mt19937::result_type> distX(0, 10 - score1_);
-        score2_ = distX(rng);
-        roll_two_ = true;
-
-        if ((score1_ + score2_) == 10)
-            spare_ = true;
-    }
-    else if (next_frame_)
-        next_frame_->update_scores();
-
-    /************* START OF CHANGES - Roll 10 ************/
-
-    else if (!next_frame_ && strike_ && !roll_two_) // No Next Frame Means 2nd roll resets if 1st roll is strike
-    {
-        std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
-        score2_ = dist10(rng);
-        roll_two_ = true;
-
-        if (score1_ == 10)
-            strike_ = true;
-    }
-    else if (!next_frame_ && strike_ && !roll_three_) // No Next Frame Means Last Roll 3
-    {
-        std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
-        score3_ = dist10(rng);
-        roll_three_ = true;
-
-        if (score3_ == 10)
-            strike_ = true;
-    }
-    else if (!next_frame_ && spare_ && !roll_three_) // No Next Frame Means Last Roll 3 (if spare, keep pins)
-    {
-        std::uniform_int_distribution<std::mt19937::result_type> distX(0, 10 - score2_);
-        score3_ = distX(rng);
-        roll_three_ = true;
-
-        if (score3_ == 10)
-            spare_ = true;
-    }
-
-    // I got this under control. Real Control? I don't know if reality agrees.
-
-    /************* END OF AUDITS ***************/
-
-    /************* START OF CHANGES - STRIKE OR SPARE ************/
-    int score1_bonus = 0;
-    int score2_bonus = 0;
-
-    if (prev_frame_ && prev_frame_->strike())
-    {
-        score1_bonus = score1_;
-        score2_bonus = score2_;
-    }
-    else if (prev_frame_ && prev_frame_->spare() && roll_one_)
-    {
-        score1_bonus = score1_;
-    }
-
-    /************* END OF AUDITS ***************/
-    frame_score_ = score1_ + score2_ + score1_bonus + score2_bonus; // Here lies our faithful servant frame_score_, who survived the glitches and gutter balls I snuck into the file. :)
-}
+*/
