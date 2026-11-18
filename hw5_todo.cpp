@@ -17,6 +17,6 @@ In the main method, you need to:
  - Be sure to set links for all frames that belong together so that you don't lose the frames.
  - use "new" to create frames on heap
  - use the new update_scores to set some scores on each frame
- - print total game values using your helper function for every
+ - print total game values using your helper function for every frame
 
 */

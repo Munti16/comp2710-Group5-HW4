@@ -57,24 +57,28 @@ int main() // our new main method, with the bowl frames (old one below)
 
 	// set frame scores (i believe they use random values in bowling_frame.h. pretty cool huh.)
 
-	for (int i = 0; i < frames_in_a_game; i++)
+	for (int i = 0; i < (frames_in_a_game * 2 + 1); i++)
 	{
 		for (int j = 0; i < players; i++)
 		{
-			f_array[i][j] = new Bowling_Frame(i + 1);
-			if (i == frames_in_a_game - 1)
-			{
-				// add or two extra rolls
-			}
-			else if (i == frames_in_a_game - 2)
-			{
-				// allow 1 or two extra rolls
-			}
+			f_array[0][j]->update_scores();
 		}
 	}
 	// print values
 
 	// iterate through linked list and print values
+	for (int j = 0; j < players; j++)
+	{
+		Bowling_Frame *traverse = f_array[0][j];
+		while (traverse)
+		{
+			std::cout << "Frame " << traverse->frame_num() << ": " << endl
+								<< " Score 1: " << traverse->score1() << endl
+								<< " Score 2: " << traverse->score2() << endl;
+
+			traverse = traverse->next_frame();
+		}
+	}
 
 	// delete frames: clean-up. this should be the last step bicep tricep
 
@@ -86,7 +90,7 @@ int main() // our new main method, with the bowl frames (old one below)
 		}
 	}
 
-	// we can now call ourselves academic weapons society.
+	// we can now call ourselves the.. academic weapons society.
 
 	/************* END OF AUDITS ***************/
 }

@@ -111,7 +111,7 @@ void Bowling_Frame::update_scores()
 			spare_ = true;
 	}
 
-	// I got this under control
+	// I got this under control. Real Control? I don't know if reality agrees.
 
 	/************* END OF AUDITS ***************/
 
@@ -127,5 +127,5 @@ void Bowling_Frame::update_scores()
 	}
 
 	/************* END OF AUDITS ***************/
-	frame_score_ = score1_ + score2_;
+	frame_score_ = score1_ + score2_; // Here lies our faithful servant frame_score_, who survived the glitches and gutter balls I snuck into the file. :)
 }
