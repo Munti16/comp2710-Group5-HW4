@@ -48,7 +48,10 @@ int main() // our new main method, with the bowl frames (old one below)
 	{
 		for (int j = 0; i < players; i++)
 		{
-			f_array[i][j] = new Bowling_Frame(i + 1);
+			if (i < frames_in_a_game - 1)
+				f_array[i][j]->next_frame(f_array[i + 1][j]);
+			if (i > 1)
+				f_array[i][j]->prev_frame(f_array[i - 1][j]);
 		}
 	}
 
@@ -82,6 +85,8 @@ int main() // our new main method, with the bowl frames (old one below)
 			delete f_array[i][j];
 		}
 	}
+
+	// we can now call ourselves academic weapons society.
 
 	/************* END OF AUDITS ***************/
 }

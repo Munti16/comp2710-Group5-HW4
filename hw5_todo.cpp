@@ -1,9 +1,11 @@
 /*
 For this assignment we will be adding to / modifying an existing application.
-In the Bowling_Frame class modify update_scores method so that it now takes into account whether or not a strike or spare occured in a frame.
-If so, it should correctly update the total score of the frame to reflect bonus points.
-Also, if it is the last frame – there are 10 frames in a bowling game - (or second to last frame) correctly allows 1 - 2 more "rolls" in order to
-correctly calculate the bonus for that frame.
+
+In the Bowling_Frame class modify update_scores method so
+ - that it now takes into account whether or not a strike or spare occured in a frame.
+ - If so, it should correctly update the total score of the frame to reflect bonus points.
+ - Also, if it is the last frame – there are 10 frames in a bowling game - (or second to last frame) correctly allows 1 - 2 more "rolls" in order to
+ - correctly calculate the bonus for that frame.
 
 In the main method, you need to:
  - modify it so that it will accept 1 command-line argument that represents the number of players.

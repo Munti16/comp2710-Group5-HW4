@@ -8,6 +8,7 @@ Bowling_Frame::Bowling_Frame(int fnum)
 {
 	score1_ = 0;
 	score2_ = 0;
+	score3_ = 0;
 	strike_ = false;
 	spare_ = false;
 	frame_num_ = fnum;
@@ -15,6 +16,10 @@ Bowling_Frame::Bowling_Frame(int fnum)
 
 	next_frame_ = NULL;
 	prev_frame_ = NULL;
+
+	roll_one_ = false;
+	roll_two_ = false;
+	roll_three_ = false;
 }
 
 Bowling_Frame::~Bowling_Frame()
@@ -51,6 +56,7 @@ int Bowling_Frame::frame_score()
 	return frame_score_;
 }
 
+/** Change: It Will Only Do One Score Per Frame */
 void Bowling_Frame::update_scores()
 {
 	std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
@@ -75,9 +81,51 @@ void Bowling_Frame::update_scores()
 	else if (next_frame_)
 		next_frame_->update_scores();
 
-	/************* START OF CHANGES - STRIKE OR SPARE ************/
+	/************* START OF CHANGES - Roll 10 ************/
+
+	else if (!next_frame_ && strike_ && !roll_two_) // No Next Frame Means 2nd roll resets if 1st roll is strike
+	{
+		std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
+		score2_ = dist10(rng);
+		roll_two_ = true;
+
+		if (score1_ == 10)
+			strike_ = true;
+	}
+	else if (!next_frame_ && strike_ && !roll_three_) // No Next Frame Means Last Roll 3
+	{
+		std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
+		score3_ = dist10(rng);
+		roll_three_ = true;
+
+		if (score3_ == 10)
+			strike_ = true;
+	}
+	else if (!next_frame_ && spare_ && !roll_three_) // No Next Frame Means Last Roll 3 (if spare, keep pins)
+	{
+		std::uniform_int_distribution<std::mt19937::result_type> distX(0, 10 - score2_);
+		score3_ = distX(rng);
+		roll_three_ = true;
+
+		if (score3_ == 10)
+			spare_ = true;
+	}
+
+	// I got this under control
 
 	/************* END OF AUDITS ***************/
 
+	/************* START OF CHANGES - STRIKE OR SPARE ************/
+	if (prev_frame_->strike())
+	{
+		score1_ *= 2;
+		score2_ *= 2;
+	}
+	else if (prev_frame_->spare() && roll_one_)
+	{
+		score1_ *= 2;
+	}
+
+	/************* END OF AUDITS ***************/
 	frame_score_ = score1_ + score2_;
 }
