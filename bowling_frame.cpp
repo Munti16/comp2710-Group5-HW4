@@ -96,11 +96,8 @@ void Bowling_Frame::update_scores()
         std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
         score2_ = dist10(rng);
         roll_two_ = true;
-
-        if (score1_ == 10)
-            strike_ = true;
     }
-    else if (!next_frame_ && strike_ || spare_ && score2_ == 10 && !roll_three_) // No Next Frame Means Last Roll 3
+    else if (!next_frame_ && (strike_ || spare_) && (score2_ == 10 || score1_ + score2_ == 10) && !roll_three_) // No Next Frame Means Last Roll 3
     {
         std::uniform_int_distribution<std::mt19937::result_type> dist10(0, 10);
         score3_ = dist10(rng);
@@ -109,7 +106,7 @@ void Bowling_Frame::update_scores()
         if (score3_ == 10)
             strike_ = true;
     }
-    else if (!next_frame_ && strike_ || spare_ && !roll_three_) // No Next Frame Means Last Roll 3 (if spare, keep pins)
+    else if (!next_frame_ && (strike_ || spare_) && !roll_three_) // No Next Frame Means Last Roll 3 (if spare, keep pins)
     {
         std::uniform_int_distribution<std::mt19937::result_type> distX(0, 10 - score2_);
         score3_ = distX(rng);
@@ -122,24 +119,39 @@ void Bowling_Frame::update_scores()
     /************* END OF AUDITS ***************/
 
     /************* START OF CHANGES - STRIKE OR SPARE ************/
-    int score1_bonus = 0;
-    int score2_bonus = 0;
 
-    if (prev_frame_ && prev_frame_->strike())
+    if (frame_num_ == 10)
     {
-        score1_bonus = score1_;
-        score2_bonus = score2_;
+        frame_score_ = score1_ + score2_ + score3_;
     }
-    else if (prev_frame_ && prev_frame_->spare() && roll_one_)
+    else if (strike_)
     {
-        score1_bonus = score1_;
+        int bonus = 0;
+        if (next_frame_)
+        {
+            bonus += next_frame_->score1();
+            if (next_frame_->strike()) // Get The Strike Bonus if the Very Next Frame Happens To Be Strike
+            {
+                if (next_frame_->next_frame())
+                    bonus += next_frame_->next_frame()->score1();
+            }
+            else
+            {
+                bonus += next_frame_->score2();
+            }
+        }
+        frame_score_ = 10 + bonus;
     }
-
+    else if (spare_)
+    {
+        int bonus = next_frame_ ? next_frame_->score1() : 0;
+        frame_score_ = 10 + bonus;
+    }
+    else
+    {
+        frame_score_ = score1_ + score2_;
+    }
     /************* END OF AUDITS ***************/
-    frame_score_ = score1_ + score2_ + score3_; // Here lies our faithful servant frame_score_, who survived the glitches and gutter balls I snuck into the file. :)
-
-    if (prev_frame_)
-        prev_frame_->frame_score_ = prev_frame_->score1_ + prev_frame_->score2_ + prev_frame_->score3_ + score1_bonus + score2_bonus;
 }
 
 /*

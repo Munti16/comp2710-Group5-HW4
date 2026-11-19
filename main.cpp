@@ -71,8 +71,12 @@ int main(int argc, char *argv[])
 		{
 			std::cout << "Frame " << traverse->frame_num() << ": " << "  | "
 								<< "Score 1: " << traverse->score1() << " | "
-								<< "Score 2: " << traverse->score2() << ""
-								<< endl;
+								<< "Score 2: " << traverse->score2();
+
+			if (traverse->frame_num() == frames_in_a_game)
+				std::cout << " | Score 3: " << traverse->score3();
+
+			std::cout << endl;
 
 			traverse = traverse->next_frame();
 		}
@@ -95,7 +99,7 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	std::cout << "\n\nWINNER: PLAYER " << winner_number << " WITH LEGENDARY STATS: " << best_player_total << "\n"
+	std::cout << "\n\nWINNER: PLAYER " << winner_number << " WITH LEGENDARY TOTAL SCORE: " << best_player_total << "\n"
 						<< endl;
 
 	for (int i = 0; i < frames_in_a_game; i++)
