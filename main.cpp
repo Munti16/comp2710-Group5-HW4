@@ -58,10 +58,10 @@ int main(int argc, char *argv[])
         cout << "Player " << j + 1 << "\n";
         for (int i = 0; i < frames_in_a_game; i++) {
             cout << "  Frame " << i + 1 << "\n"
-                 << "    Score 1: " << f_array[i][j]->score1() << " | "
-                 << "    Score 2: " << f_array[i][j]->score2() << " | ";
+                 << "Score 1: " << f_array[i][j]->score1() << " | "
+                 << "Score 2: " << f_array[i][j]->score2();
             if (i == frames_in_a_game - 1 && f_array[i][j]->score3() != 0)
-                cout << "    Score 3: " << f_array[i][j]->score3();
+                cout << " | Score 3: " << f_array[i][j]->score3();
             
             cout << endl;
         }
