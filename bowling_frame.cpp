@@ -103,11 +103,13 @@ void Bowling_Frame::update_scores() {
         if (next_frame_) {
             bonus += next_frame_->score1();
             if (next_frame_->strike()) {
-                if (next_frame_->next_frame())
-                    bonus += next_frame_->next_frame()->score1();
-            } else {
+            if (next_frame_->frame_num() == 10)
                 bonus += next_frame_->score2();
-            }
+            else if (next_frame_->next_frame())
+                bonus += next_frame_->next_frame()->score1();
+        } else {
+            bonus += next_frame_->score2();
+        }   
         }
         frame_score_ = 10 + bonus;
     } else if (spare_) {
